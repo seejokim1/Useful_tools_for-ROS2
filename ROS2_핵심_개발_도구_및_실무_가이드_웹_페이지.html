@@ -1,0 +1,2489 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="carbon">
+  <title>ROS 2 핵심 도구 &amp; 정적 파라미터 — 강의 대본 · 명령어 · 비교 가이드</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Carbon style tokens */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      --primary: #0f62fe;
+      --primary-hover: #0043ce;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Terminal block tokens */
+      --terminal-bg: #161616;
+      --terminal-fg: #f4f4f4;
+      --terminal-muted: #c6c6c6;
+      --terminal-accent: #78a9ff;
+
+      /* 2. Fonts (Korean first in headline & body, IBM Plex Mono + Noto Sans KR in label) */
+      --font-headline: 'Noto Sans KR', 'IBM Plex Sans', sans-serif;
+      --font-body: 'Noto Sans KR', 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', 'Noto Sans KR', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* 3. Shared tokens */
+      --positive: #198038;
+      --positive-container: #defbe6;
+      --warning: #8a5a00;
+      --warning-container: #fcf4d6;
+      --focus: #0f62fe;
+
+      /* Type scale (Dashboard) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Carbon labels & headlines */
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    .mono-en {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+
+    .headline-display {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.2;
+      letter-spacing: 0;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .headline-display strong {
+      font-weight: 700;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 300;
+      line-height: 1.25;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .section-title strong {
+      font-weight: 600;
+    }
+    .section-sub {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0 0;
+    }
+
+    /* Header / Masthead */
+    .site-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      gap: var(--space-lg);
+      align-items: end;
+    }
+    .header-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      justify-content: flex-end;
+      align-items: center;
+    }
+    .lede {
+      margin: var(--space-sm) 0 0 0;
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      font-size: 0.9375rem;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-radius: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      border-bottom: 2px solid transparent;
+    }
+    .kpi-tile.is-indicated {
+      border-bottom: var(--indicator);
+    }
+    .kpi-value {
+      font-family: var(--font-label);
+      font-size: 1.75rem;
+      font-weight: 300;
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0;
+    }
+    .kpi-value strong {
+      font-weight: 600;
+    }
+    .kpi-helper {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Carbon Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      border: 1px solid transparent;
+      border-radius: 0;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-compact {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: transparent;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Tags (Carbon pill only on tags) */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      white-space: nowrap;
+    }
+    .tag-neutral {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .tag-positive {
+      background: var(--positive-container);
+      color: var(--positive);
+    }
+    .tag-warning {
+      background: var(--warning-container);
+      color: var(--warning);
+    }
+
+    /* Control Bar: Tabs + Search + Tool Filter */
+    .control-panel {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .view-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0;
+      border-bottom: 1px solid var(--surface-container-high);
+    }
+    .view-tab {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      font-weight: 400;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .view-tab:hover {
+      color: var(--on-surface);
+      background: var(--surface-container-high);
+    }
+    .view-tab.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    .filter-toolbar {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+    .carbon-input, .carbon-select {
+      height: 44px;
+      background: var(--background);
+      color: var(--on-surface);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: var(--rounded);
+      padding: 0 var(--space-md);
+      width: 100%;
+    }
+    .carbon-select {
+      padding-right: var(--space-xl);
+    }
+    .carbon-input:focus-visible, .carbon-select:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: -2px;
+    }
+
+    .tool-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+    .tool-chip {
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-bottom: 2px solid transparent;
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .tool-chip:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .tool-chip.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+      border-bottom: var(--indicator);
+      font-weight: 600;
+    }
+
+    /* Pipeline Schematic */
+    .pipeline-section {
+      background: var(--surface-container);
+      padding: var(--space-md);
+    }
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      gap: var(--space-md);
+      align-items: stretch;
+    }
+    .pipeline-diagram-wrap {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      overflow-x: auto;
+    }
+    .pipeline-detail {
+      background: var(--surface-container-high);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .pipeline-node-btn {
+      cursor: pointer;
+    }
+    .pipeline-node-btn:focus-visible {
+      outline: 2px solid var(--focus);
+    }
+
+    /* Command Builder */
+    .builder-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-md);
+      align-items: start;
+    }
+    .layer {
+      background: var(--surface-container);
+      padding: var(--space-md);
+    }
+    .layer-nested {
+      background: var(--surface-container-high);
+      padding: var(--space-md);
+    }
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+    .check-tile {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      background: var(--background);
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--outline-variant);
+      min-height: 44px;
+      cursor: pointer;
+    }
+    .check-tile input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    /* Terminal Box */
+    .terminal-box {
+      background: var(--terminal-bg);
+      color: var(--terminal-fg);
+      padding: var(--space-md);
+      border-left: 3px solid var(--primary);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      position: relative;
+    }
+    .terminal-box pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-all;
+      font-family: inherit;
+    }
+    .terminal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+      padding-bottom: var(--space-xs);
+      border-bottom: 1px solid var(--secondary);
+      color: var(--terminal-muted);
+      font-size: 0.75rem;
+    }
+
+    /* Command Hub Cards */
+    .command-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .command-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-top: 2px solid transparent;
+    }
+    .command-card.is-saved {
+      border-top: var(--indicator);
+    }
+    .command-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+    .command-card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .command-card-desc {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+    .ros1-compare-line {
+      background: var(--surface-container-high);
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.8125rem;
+      color: var(--on-surface);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+    .ros1-compare-line code {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+    }
+
+    /* Lecture Script Explorer */
+    .script-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 3.5fr) minmax(0, 8.5fr);
+      gap: var(--space-md);
+      align-items: start;
+    }
+    .chapter-nav {
+      background: var(--surface-container);
+      display: flex;
+      flex-direction: column;
+    }
+    .chapter-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+      background: transparent;
+      border: 0;
+      border-bottom: var(--rule);
+      border-left: 2px solid transparent;
+      color: var(--on-surface);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .chapter-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .chapter-btn.is-active {
+      background: var(--background);
+      border-left: var(--indicator);
+      font-weight: 600;
+    }
+    .script-reader {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .script-reader.is-large .script-prose {
+      font-size: 1.125rem;
+      line-height: 1.75;
+    }
+    .script-columns {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-md);
+    }
+    .script-columns.split-mode {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+    .script-prose-box {
+      background: var(--background);
+      padding: var(--space-lg);
+      border-left: 2px solid var(--primary);
+    }
+    .script-ros1-box {
+      background: var(--surface-container-high);
+      padding: var(--space-md);
+    }
+    .script-prose p {
+      margin: 0 0 var(--space-md) 0;
+      max-width: 65ch;
+    }
+    .script-prose p:last-child {
+      margin-bottom: 0;
+    }
+    .script-cue {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-container);
+      padding: 2px var(--space-sm);
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Comparison Table */
+    .table-wrap {
+      overflow-x: auto;
+      border-bottom: var(--rule);
+    }
+    .carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      text-align: left;
+    }
+    .carbon-table thead th {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline);
+      white-space: nowrap;
+    }
+    .carbon-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      vertical-align: top;
+    }
+    .carbon-table tbody tr:nth-child(even) {
+      background: var(--surface-container-low);
+    }
+    .carbon-table tbody tr:hover {
+      background: var(--primary-container);
+    }
+    .carbon-table code {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      background: var(--surface-container-high);
+      padding: 1px 4px;
+    }
+
+    /* Storage Comparison Cards */
+    .storage-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .storage-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      border-top: 3px solid var(--outline);
+    }
+    .storage-card.is-default {
+      border-top: 3px solid var(--primary);
+    }
+    .spec-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .spec-list li {
+      padding: var(--space-xs) 0;
+      border-top: var(--rule);
+      font-size: 0.875rem;
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Static Parameters & QoS Cards */
+    .param-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .param-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    /* Lab Checklist */
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      gap: var(--space-md);
+      align-items: start;
+    }
+    .checklist-items {
+      background: var(--surface-container);
+    }
+    .checklist-row {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      border-bottom: var(--rule);
+      cursor: pointer;
+    }
+    .checklist-row:last-child {
+      border-bottom: 0;
+    }
+    .checklist-row.is-done {
+      background: var(--positive-container);
+    }
+    .checklist-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--tertiary);
+      flex-shrink: 0;
+    }
+
+    /* Notification / Callout */
+    .carbon-notice {
+      background: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-md);
+      display: flex;
+      gap: var(--space-sm);
+      align-items: flex-start;
+      font-size: 0.875rem;
+    }
+    .carbon-notice.is-positive {
+      border-left-color: var(--tertiary);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: var(--space-lg);
+      right: var(--space-lg);
+      background: var(--terminal-bg);
+      color: var(--terminal-fg);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-sm) var(--space-md);
+      box-shadow: var(--shadow-2);
+      font-size: 0.875rem;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      z-index: 100;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Empty state */
+    .empty-state {
+      background: var(--surface-container);
+      padding: var(--space-xl);
+      text-align: left;
+      border-left: 3px solid var(--warning);
+      display: grid;
+      gap: var(--space-sm);
+      justify-items: start;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-lg);
+      margin-top: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .source-list {
+      margin: var(--space-xs) 0 0 0;
+      padding-left: var(--space-md);
+      display: grid;
+      gap: 4px;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 960px) {
+      .site-header,
+      .pipeline-grid,
+      .builder-layout,
+      .script-layout,
+      .script-columns.split-mode,
+      .checklist-grid,
+      .site-footer {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .header-actions {
+        justify-content: flex-start;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .storage-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .filter-toolbar {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .kpi-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .command-list {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .script-reader {
+        padding: var(--space-md);
+      }
+      .script-prose-box {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- HEADER -->
+    <header class="site-header">
+      <div class="header-meta">
+        <span class="mono-en">ROS 2 JAZZY TOOLCHAIN // LECTURE &amp; CLI REFERENCE</span>
+        <h1 class="headline-display">ROS 2 핵심 도구 <strong>강의 대본 · 명령어 · 비교 가이드</strong></h1>
+        <p class="lede">
+          <strong>RViz2</strong>, <strong>ROS 2 Bag(MCAP)</strong>, <strong>CSV 데이터 변환</strong>, <strong>PlotJuggler</strong> 및
+          <strong>CLI 정적 파라미터(--ros-args -p)</strong>의 개념과 실무 명령어, ROS 1 대비 아키텍처 변화를 한 화면에서 검색하고 조합·활용할 수 있는 인터랙티브 레퍼런스입니다.
+        </p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-secondary" id="btn-export-cheatsheet" onclick="exportCheatsheet()">
+          <span>치트시트 내보내기 (.txt)</span>
+          <i data-lucide="download" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="btn btn-primary" id="btn-jump-builder" onclick="switchView('builder')">
+          <span>명령어 빌더 열기</span>
+          <i data-lucide="terminal" aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- KPI SUMMARY STRIP -->
+    <section aria-label="핵심 지표 요약" class="kpi-grid">
+      <article class="kpi-tile is-indicated">
+        <span class="mono-label">핵심 파이프라인 도구</span>
+        <div class="kpi-value"><strong>4</strong> + 1</div>
+        <p class="kpi-helper">RViz2 · ros2 bag · CSV · PlotJuggler + 정적 파라미터</p>
+      </article>
+      <article class="kpi-tile">
+        <span class="mono-label">기본 Bag 스토리지 포맷</span>
+        <div class="kpi-value"><strong>MCAP</strong></div>
+        <p class="kpi-helper">Iron 이후 기본 채택 · resilient 안전성 + 고속 쓰기</p>
+      </article>
+      <article class="kpi-tile">
+        <span class="mono-label">정적 파라미터 주입 문법</span>
+        <div class="kpi-value"><strong>-p</strong> key:=val</div>
+        <p class="kpi-helper">--ros-args 기반 인트로스펙션 · QoS · 스토리지 설정</p>
+      </article>
+      <article class="kpi-tile">
+        <span class="mono-label">실습 체크리스트 진행률</span>
+        <div class="kpi-value" id="kpi-progress-val"><strong>0</strong> / 6</div>
+        <p class="kpi-helper" id="kpi-progress-helper">아래 실습 항목을 완료하면 자동 저장됩니다</p>
+      </article>
+    </section>
+
+    <!-- NAVIGATION & CROSS-FILTER TOOLBAR -->
+    <section class="control-panel" aria-label="화면 전환 및 필터">
+      <nav class="view-tabs" role="tablist" aria-label="콘텐츠 섹션">
+        <button type="button" role="tab" class="view-tab is-active" data-view="all" aria-selected="true" onclick="switchView('all')">전체 통합 열람</button>
+        <button type="button" role="tab" class="view-tab" data-view="scripts" aria-selected="false" onclick="switchView('scripts')">강의 대본</button>
+        <button type="button" role="tab" class="view-tab" data-view="commands" aria-selected="false" onclick="switchView('commands')">명령어 인덱스</button>
+        <button type="button" role="tab" class="view-tab" data-view="builder" aria-selected="false" onclick="switchView('builder')">명령어·파라미터 빌더</button>
+        <button type="button" role="tab" class="view-tab" data-view="compare" aria-selected="false" onclick="switchView('compare')">ROS 1 vs 2 비교 가이드</button>
+        <button type="button" role="tab" class="view-tab" data-view="checklist" aria-selected="false" onclick="switchView('checklist')">실습 체크리스트</button>
+      </nav>
+
+      <div class="filter-toolbar">
+        <div class="field-group">
+          <label class="field-label" for="global-search">명령어 · 대본 · 파라미터 키워드 검색</label>
+          <input type="search" id="global-search" class="carbon-input" placeholder="예: mcap, PointCloud2, --csv, introspection, zstd" oninput="handleSearch(this.value)">
+        </div>
+        <div class="field-group">
+          <span class="field-label">도구별 교차 필터 (클릭 시 전체 섹션 연동)</span>
+          <div class="tool-chips" role="group" aria-label="도구 필터">
+            <button type="button" class="tool-chip is-active" data-tool="all" onclick="setToolFilter('all')">전체 도구</button>
+            <button type="button" class="tool-chip" data-tool="rviz2" onclick="setToolFilter('rviz2')">RViz2 (3D)</button>
+            <button type="button" class="tool-chip" data-tool="bag" onclick="setToolFilter('bag')">ROS2 Bag</button>
+            <button type="button" class="tool-chip" data-tool="csv" onclick="setToolFilter('csv')">CSV 변환</button>
+            <button type="button" class="tool-chip" data-tool="plotjuggler" onclick="setToolFilter('plotjuggler')">PlotJuggler</button>
+            <button type="button" class="tool-chip" data-tool="params" onclick="setToolFilter('params')">정적 파라미터·QoS</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: INTERACTIVE PIPELINE SCHEMATIC -->
+    <section id="sec-pipeline" class="pipeline-section" aria-label="ROS2 디버깅 및 분석 파이프라인 구조">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">ROS 2 <strong>다각도 디버깅 · 분석 파이프라인</strong></h2>
+          <p class="section-sub">다이어그램의 노드를 클릭하면 해당 도구로 대시보드가 즉시 필터링되며 우측에서 핵심 역할을 확인할 수 있습니다.</p>
+        </div>
+        <span class="tag tag-neutral" id="active-filter-badge">현재 필터: 전체 도구</span>
+      </div>
+
+      <div class="pipeline-grid">
+        <div class="pipeline-diagram-wrap">
+          <svg viewBox="0 0 820 260" width="100%" style="min-width: 640px; height: auto; display: block;" role="img" aria-label="ROS 2 노드, 정적 파라미터, RViz2, ROS2 Bag, CSV, PlotJuggler 데이터 흐름도">
+            <defs>
+              <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)" />
+              </marker>
+              <marker id="arrow-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--outline)" />
+              </marker>
+            </defs>
+
+            <!-- Connection Lines -->
+            <line x1="185" y1="130" x2="238" y2="130" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrow-blue)" />
+            <path d="M 380 105 L 420 105 L 420 55 L 460 55" fill="none" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrow-blue)" />
+            <path d="M 380 130 L 460 130" fill="none" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrow-blue)" />
+            <path d="M 380 155 L 420 155 L 420 208 L 635 208" fill="none" stroke="var(--outline)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-gray)" />
+            <path d="M 600 130 L 620 130 L 620 90 L 635 90" fill="none" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrow-blue)" />
+            <path d="M 600 145 L 620 145 L 620 190 L 635 190" fill="none" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrow-blue)" />
+
+            <!-- Node 1: Params & Nodes -->
+            <g class="pipeline-node-btn" tabindex="0" onclick="setToolFilter('params')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setToolFilter('params');}">
+              <rect x="15" y="82" width="170" height="96" fill="var(--surface-container)" stroke="var(--primary)" stroke-width="2" />
+              <rect x="15" y="82" width="170" height="24" fill="var(--primary)" />
+              <text x="25" y="98" fill="var(--on-primary)" font-family="var(--font-label)" font-size="11" font-weight="600">01 / STATIC PARAMS</text>
+              <text x="25" y="128" fill="var(--on-surface)" font-family="var(--font-body)" font-size="13" font-weight="600">노드 &amp; 정적 파라미터</text>
+              <text x="25" y="148" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">--ros-args -p</text>
+              <text x="25" y="164" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">QoS · 인트로스펙션</text>
+            </g>
+
+            <!-- Node 2: DDS Bus -->
+            <g>
+              <rect x="242" y="82" width="138" height="96" fill="var(--surface-container-high)" stroke="var(--outline)" stroke-width="1" />
+              <text x="254" y="106" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="10">DDS MIDDLEWARE</text>
+              <text x="254" y="130" fill="var(--on-surface)" font-family="var(--font-body)" font-size="13" font-weight="600">토픽 &amp; 서비스</text>
+              <text x="254" y="150" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">/turtle1/pose</text>
+              <text x="254" y="166" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">/_service_event</text>
+            </g>
+
+            <!-- Node 3: RViz2 -->
+            <g class="pipeline-node-btn" tabindex="0" onclick="setToolFilter('rviz2')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setToolFilter('rviz2');}">
+              <rect x="464" y="15" width="136" height="78" fill="var(--surface-container)" stroke="var(--data-2)" stroke-width="2" />
+              <text x="476" y="37" fill="var(--data-2)" font-family="var(--font-label)" font-size="10" font-weight="600">02 / 3D VIEW</text>
+              <text x="476" y="57" fill="var(--on-surface)" font-family="var(--font-body)" font-size="13" font-weight="600">RViz2 (rviz2)</text>
+              <text x="476" y="76" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="10">PointCloud2 · QoS</text>
+            </g>
+
+            <!-- Node 4: ROS2 Bag -->
+            <g class="pipeline-node-btn" tabindex="0" onclick="setToolFilter('bag')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setToolFilter('bag');}">
+              <rect x="464" y="105" width="136" height="82" fill="var(--surface-container)" stroke="var(--primary)" stroke-width="2" />
+              <text x="476" y="127" fill="var(--primary)" font-family="var(--font-label)" font-size="10" font-weight="600">03 / BLACKBOX</text>
+              <text x="476" y="147" fill="var(--on-surface)" font-family="var(--font-body)" font-size="13" font-weight="600">ROS2 Bag</text>
+              <text x="476" y="165" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="10">.mcap + metadata.yaml</text>
+              <text x="476" y="179" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="10">zstd / lz4 압축</text>
+            </g>
+
+            <!-- Node 5: CSV Export -->
+            <g class="pipeline-node-btn" tabindex="0" onclick="setToolFilter('csv')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setToolFilter('csv');}">
+              <rect x="640" y="48" width="164" height="78" fill="var(--surface-container)" stroke="var(--data-3)" stroke-width="2" />
+              <text x="652" y="70" fill="var(--data-3)" font-family="var(--font-label)" font-size="10" font-weight="600">04 / TABULAR</text>
+              <text x="652" y="90" fill="var(--on-surface)" font-family="var(--font-body)" font-size="13" font-weight="600">CSV 데이터 변환</text>
+              <text x="652" y="109" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="10">--csv · MCAP CLI</text>
+            </g>
+
+            <!-- Node 6: PlotJuggler -->
+            <g class="pipeline-node-btn" tabindex="0" onclick="setToolFilter('plotjuggler')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setToolFilter('plotjuggler');}">
+              <rect x="640" y="152" width="164" height="86" fill="var(--surface-container)" stroke="var(--data-4)" stroke-width="2" />
+              <text x="652" y="174" fill="var(--data-4)" font-family="var(--font-label)" font-size="10" font-weight="600">05 / TIME-SERIES</text>
+              <text x="652" y="194" fill="var(--on-surface)" font-family="var(--font-body)" font-size="13" font-weight="600">PlotJuggler</text>
+              <text x="652" y="212" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="10">OpenGL · Lua 수식</text>
+              <text x="652" y="226" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="10">실시간 &amp; Bag 로드</text>
+            </g>
+          </svg>
+        </div>
+
+        <aside class="pipeline-detail" aria-live="polite">
+          <div>
+            <span class="mono-en" id="pipe-detail-kicker">PIPELINE OVERVIEW</span>
+            <h3 style="margin: var(--space-xs) 0; font-size: 1.0625rem;" id="pipe-detail-title">전체 도구 연계 흐름</h3>
+            <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);" id="pipe-detail-desc">
+              로봇 노드가 정적 파라미터(--ros-args -p)와 QoS 정책을 적용해 DDS 토픽·서비스를 발행하면, RViz2가 3D 공간 상태를 표시하고 ROS2 Bag이 MCAP 포맷으로 블랙박스 기록을 남깁니다. 기록된 데이터는 CSV 또는 PlotJuggler로 정밀 분석합니다.
+            </p>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-sm);">
+            <button type="button" class="btn btn-compact btn-ghost" onclick="setToolFilter('all')">필터 초기화</button>
+            <button type="button" class="btn btn-compact btn-primary" onclick="switchView('scripts')">강의 대본 바로가기</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 2: INTERACTIVE CLI & STATIC PARAMETER BUILDER -->
+    <section id="sec-builder" class="view-section" aria-label="명령어 및 정적 파라미터 빌더">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">대화형 <strong>CLI 명령어 · 정적 파라미터 빌더</strong></h2>
+          <p class="section-sub">실습 시나리오를 선택하고 옵션을 조합하면 즉시 실행 가능한 ROS 2 Jazzy 명령어와 정적 파라미터 설명이 생성됩니다.</p>
+        </div>
+        <span class="tag">Jazzy CLI</span>
+      </div>
+
+      <div class="builder-layout">
+        <div class="layer">
+          <div class="field-group">
+            <label class="field-label" for="builder-scenario">실습 시나리오 선택</label>
+            <select id="builder-scenario" class="carbon-select" onchange="updateBuilder()">
+              <option value="bag_record">1. ROS2 Bag 토픽 기록 (ros2 bag record)</option>
+              <option value="bag_service">2. 서비스 인트로스펙션 정적 파라미터 &amp; 기록</option>
+              <option value="bag_play">3. ROS2 Bag 재생 &amp; 서비스 요청 발행</option>
+              <option value="csv_export">4. 토픽 데이터 CSV 변환 출력 (ros2 topic echo --csv)</option>
+              <option value="rviz2_launch">5. RViz2 실행 및 정적 파라미터/프레임 구성</option>
+              <option value="plotjuggler_run">6. PlotJuggler ROS2 실행 및 설치</option>
+            </select>
+          </div>
+
+          <div id="builder-options-area" style="margin-top: var(--space-md);"></div>
+        </div>
+
+        <div class="layer" style="display: grid; gap: var(--space-md);">
+          <div class="terminal-box">
+            <div class="terminal-header">
+              <span id="builder-terminal-label">GENERATED ROS 2 CLI COMMAND</span>
+              <button type="button" class="btn btn-compact btn-primary" style="min-height: 36px; padding: 4px 12px;" onclick="copyBuilderCommand()">
+                <span>명령어 복사</span>
+                <i data-lucide="copy" aria-hidden="true"></i>
+              </button>
+            </div>
+            <pre id="builder-output-cmd"></pre>
+          </div>
+
+          <div class="layer-nested">
+            <span class="mono-label" style="font-weight: 600; color: var(--on-surface);">파라미터 및 옵션 해설</span>
+            <p id="builder-explain" style="margin: var(--space-xs) 0 0 0; font-size: 0.875rem; color: var(--on-surface);"></p>
+          </div>
+
+          <div class="layer-nested">
+            <span class="mono-label" style="font-weight: 600; color: var(--on-surface);">예상 터미널 출력 (ROS 2 Jazzy 기준)</span>
+            <pre id="builder-expected-out" style="margin: var(--space-xs) 0 0 0; font-family: var(--font-label); font-size: 0.8125rem; color: var(--on-surface-variant); white-space: pre-wrap;"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: COMMAND HUB -->
+    <section id="sec-commands" class="view-section" aria-label="ROS2 핵심 명령어 인덱스">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">핵심 도구 <strong>명령어 레퍼런스 인덱스</strong></h2>
+          <p class="section-sub">ROS 1 강의 명령어와 매핑된 ROS 2 Jazzy 표준 명령어를 복사하거나 북마크(저장)해 활용하세요.</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: var(--space-sm);">
+          <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.875rem; cursor: pointer; min-height: 44px;">
+            <input type="checkbox" id="filter-saved-only" onchange="renderCommands()" style="width: 18px; height: 18px; accent-color: var(--primary);">
+            <span>저장한 명령어만 보기 (<span id="saved-count">0</span>)</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="commands-container" class="command-list"></div>
+    </section>
+
+    <!-- SECTION 4: LECTURE SCRIPTS -->
+    <section id="sec-scripts" class="view-section" aria-label="강의 대본 열람">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">강의 대본 <strong>열람 및 ROS 1 원문 비교</strong></h2>
+          <p class="section-sub">김시조 교수님의 ROS 1 핵심 도구 강의 흐름을 기반으로 ROS 2 Jazzy 아키텍처(RViz2 QoS, MCAP, 서비스 인트로스펙션, PlotJuggler)에 맞게 재구성한 대본입니다.</p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-xs);">
+          <button type="button" class="btn btn-compact btn-ghost" id="btn-toggle-ros1-split" onclick="toggleScriptSplit()">
+            <span>ROS 1 원문 대본 비교: 꺼짐</span>
+          </button>
+          <button type="button" class="btn btn-compact btn-ghost" id="btn-toggle-teleprompter" onclick="toggleScriptLarge()">
+            <span>읽기 확대 모드: 꺼짐</span>
+          </button>
+          <button type="button" class="btn btn-compact btn-primary" onclick="copyCurrentScript()">
+            <span>현재 챕터 대본 복사</span>
+            <i data-lucide="copy" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="script-layout">
+        <nav class="chapter-nav" id="script-chapter-nav" aria-label="강의 챕터 목록"></nav>
+        <article class="script-reader" id="script-reader">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); border-bottom: var(--rule); padding-bottom: var(--space-sm);">
+            <div>
+              <span class="mono-en" id="script-meta-tag">CHAPTER 01</span>
+              <h3 style="margin: 4px 0 0 0; font-size: 1.25rem; font-weight: 600;" id="script-title"></h3>
+            </div>
+            <span class="tag" id="script-duration-tag"></span>
+          </div>
+
+          <div class="script-columns" id="script-columns">
+            <div class="script-prose-box">
+              <span class="script-cue">ROS 2 JAZZY 강의 대본</span>
+              <div class="script-prose" id="script-body-ros2"></div>
+            </div>
+            <div class="script-ros1-box is-hidden" id="script-ros1-pane">
+              <span class="mono-label" style="font-weight: 600; color: var(--on-surface);">원본 ROS 1 강의 맥락 (참고용)</span>
+              <p id="script-body-ros1" style="margin: var(--space-sm) 0 0 0; font-size: 0.875rem; color: var(--on-surface-variant); line-height: 1.65;"></p>
+            </div>
+          </div>
+
+          <div class="terminal-box" id="script-snippet-box">
+            <div class="terminal-header">
+              <span>강의 시연용 핵심 명령어</span>
+              <button type="button" class="btn btn-compact btn-ghost" style="min-height: 32px; padding: 2px 10px; background: var(--on-surface-variant); color: var(--background); border: 0;" onclick="copyScriptSnippet()">
+                <span>복사</span>
+              </button>
+            </div>
+            <pre id="script-snippet-code"></pre>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 5: COMPARISON GUIDE & STATIC PARAMS -->
+    <section id="sec-compare" class="view-section" aria-label="ROS1 vs ROS2 비교 가이드 및 정적 파라미터">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">ROS 1 vs ROS 2 <strong>도구 · 스토리지 · 정적 파라미터 비교 가이드</strong></h2>
+          <p class="section-sub">ROS 1의 기존 도구에서 ROS 2 Jazzy 생태계로 전환할 때 반드시 확인해야 할 구조적 차이점입니다.</p>
+        </div>
+        <span class="tag tag-neutral">아키텍처 비교</span>
+      </div>
+
+      <div class="table-wrap" style="margin-bottom: var(--space-xl);">
+        <table class="carbon-table">
+          <thead>
+            <tr>
+              <th scope="col">도구 영역</th>
+              <th scope="col">ROS 1 도구</th>
+              <th scope="col">ROS 2 도구 (Jazzy)</th>
+              <th scope="col">핵심 변경 사항 및 기술적 특징</th>
+            </tr>
+          </thead>
+          <tbody id="comparison-tbody"></tbody>
+        </table>
+      </div>
+
+      <h3 style="margin: 0 0 var(--space-sm) 0; font-size: 1.125rem; font-weight: 600;">Bag 스토리지 포맷 비교: ROS 1 (.bag) vs SQLite3 (.db3) vs MCAP (.mcap)</h3>
+      <div class="storage-grid" style="margin-bottom: var(--space-xl);">
+        <article class="storage-card">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <strong style="font-size: 1rem;">ROS 1 Legacy (.bag)</strong>
+            <span class="tag tag-neutral">단일 파일</span>
+          </div>
+          <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">ROS 1의 전통적 단일 바이너리 포맷으로, ROS 2 네이티브 환경과 호환되지 않습니다.</p>
+          <ul class="spec-list">
+            <li><span>파일 구조</span><strong>단일 .bag 파일</strong></li>
+            <li><span>명령어</span><strong>rosbag record / play</strong></li>
+            <li><span>메타데이터</span><strong>파일 내부 포함</strong></li>
+            <li><span>ROS 2 호환</span><strong>ros1_bridge 등 별도 필요</strong></li>
+          </ul>
+        </article>
+
+        <article class="storage-card">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <strong style="font-size: 1rem;">ROS 2 SQLite3 (.db3)</strong>
+            <span class="tag tag-neutral">레거시 지원</span>
+          </div>
+          <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">Iron 이전 ROS 2 기본 포맷으로, 현재도 지원되지만 성능·안전성 트레이드오프가 존재합니다.</p>
+          <ul class="spec-list">
+            <li><span>Write-optimized 모드</span><strong>고속 쓰기 / 중단 시 손상 위험</strong></li>
+            <li><span>Resilient 모드</span><strong>손상 방지 / 쓰기 처리량 저하</strong></li>
+            <li><span>메시지 정의</span><strong>외부 ROS 패키지 의존</strong></li>
+            <li><span>폴더 구조</span><strong>폴더 + metadata.yaml + .db3</strong></li>
+          </ul>
+        </article>
+
+        <article class="storage-card is-default">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <strong style="font-size: 1rem;">ROS 2 MCAP (.mcap)</strong>
+            <span class="tag">Jazzy 기본 포맷</span>
+          </div>
+          <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">ROS 2 Iron Irwini(2023.05)부터 기본 채택된 차세대 컨테이너 포맷입니다.</p>
+          <ul class="spec-list">
+            <li><span>안전성 &amp; 성능</span><strong>Resilient 안전성 + 고속 쓰기</strong></li>
+            <li><span>압축 옵션</span><strong>zstd · lz4 (writer 설정)</strong></li>
+            <li><span>자기완결성</span><strong>메시지 정의 내장 (Foxglove/PJ)</strong></li>
+            <li><span>이기종 지원</span><strong>ROS1·ROS2·Protobuf·JSON</strong></li>
+          </ul>
+        </article>
+      </div>
+
+      <h3 style="margin: 0 0 var(--space-sm) 0; font-size: 1.125rem; font-weight: 600;">정적 파라미터(Static Parameters) &amp; QoS 설정 가이드</h3>
+      <div class="param-grid">
+        <article class="param-card">
+          <span class="mono-en">CLI STATIC PARAMETER</span>
+          <strong style="font-size: 1rem;">노드 실행 시 파라미터 주입 (<code>--ros-args -p</code>)</strong>
+          <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">
+            ROS 2에서는 노드를 실행하는 시점에 <code>--ros-args -p 파라미터명:=값</code> 문법으로 정적 초기 파라미터를 전달합니다. 서비스 데이터 기록을 위한 인트로스펙션 활성화가 대표적입니다.
+          </p>
+          <div class="layer-nested" style="font-family: var(--font-label); font-size: 0.8125rem;">
+            -p service_configure_introspection:=contents<br>
+            -p client_configure_introspection:=contents
+          </div>
+        </article>
+
+        <article class="param-card">
+          <span class="mono-en">RVIZ2 DDS QOS PROFILE</span>
+          <strong style="font-size: 1rem;">RViz2 디스플레이별 QoS 정적 프로파일</strong>
+          <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">
+            ROS 2의 RViz2는 <code>rclcpp</code> 기반 네이티브 DDS 연동을 사용하므로, 센서 토픽(예: <code>PointCloud2</code>)의 QoS와 불일치 시 화면에 표시되지 않을 수 있습니다. 디스플레이 속성에서 <strong>Reliability(Best Effort / Reliable)</strong>와 <strong>Durability</strong>를 지정합니다.
+          </p>
+          <div class="layer-nested" style="font-family: var(--font-label); font-size: 0.8125rem;">
+            Reliability: Best Effort / Reliable<br>
+            Durability: Volatile / Transient Local
+          </div>
+        </article>
+
+        <article class="param-card">
+          <span class="mono-en">ROSBAG2 WRITER &amp; PLAYBACK</span>
+          <strong style="font-size: 1rem;">ROS 2 Bag 스토리지 · 압축 · QoS 오버라이드</strong>
+          <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">
+            <code>rosbag2_storage_mcap</code> 플러그인은 연산량과 압축률 요구에 맞춰 <code>zstd</code> 또는 <code>lz4</code> 압축을 설정할 수 있으며, 재생 시 <code>ros2 bag play</code>가 MCAP과 SQLite3를 자동 감지해 디코딩합니다.
+          </p>
+          <div class="layer-nested" style="font-family: var(--font-label); font-size: 0.8125rem;">
+            --storage mcap (기본) | sqlite3<br>
+            --compression-format zstd | lz4
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 6: LAB CHECKLIST -->
+    <section id="sec-checklist" class="view-section" aria-label="실습 체크리스트">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">단계별 <strong>ROS 2 핵심 도구 실습 체크리스트</strong></h2>
+          <p class="section-sub">강의 흐름에 따라 각 실습 단계를 체크하면 진행률이 저장됩니다.</p>
+        </div>
+        <button type="button" class="btn btn-compact btn-ghost" id="btn-reset-checklist" onclick="resetChecklist(this)">체크리스트 초기화</button>
+      </div>
+
+      <div class="checklist-grid">
+        <div class="checklist-items" id="checklist-container"></div>
+        <aside class="layer" style="display: grid; gap: var(--space-sm);">
+          <span class="mono-en">PRACTICE SUMMARY</span>
+          <div class="kpi-value" id="checklist-summary-num"><strong>0%</strong> 완료</div>
+          <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">
+            Turtlesim 토픽 기록부터 Service Introspection 정적 파라미터 적용, MCAP 확인, CSV 추출, PlotJuggler 시각화까지 전 과정을 점검할 수 있습니다.
+          </p>
+          <div class="carbon-notice is-positive">
+            <i data-lucide="info" aria-hidden="true" style="width: 18px; height: 18px; flex-shrink: 0; color: var(--tertiary);"></i>
+            <span>모든 새 터미널 창에서는 ROS 2 환경 설정(source) 후 명령어를 실행해야 합니다.</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- FOOTER / SOURCES -->
+    <footer class="site-footer">
+      <div>
+        <strong style="color: var(--on-surface);">참고 출처 및 기술 근거</strong>
+        <ul class="source-list">
+          <li>ROS 2 Documentation (Jazzy) — RViz User Guide &amp; Tutorials</li>
+          <li>ROS 2 Documentation (Jazzy) — Recording and playing back data (ros2 bag)</li>
+          <li>Foxglove Blog (James Smith) — MCAP as the ROS 2 Default Bag Format</li>
+          <li>ROS 2 Package Index — plotjuggler (Jazzy 3.17.2 Documentation)</li>
+          <li>Engineering Academy by Prof. See Jo Kim — ROS1: 13-0 유용한 ROS 도구 RVIZ</li>
+          <li>내부 연구 보고서 — ROS2 핵심 도구 (RViz2, ROS2 Bag, CSV 변환, PlotJuggler) 가이드</li>
+        </ul>
+      </div>
+      <div>
+        <strong style="color: var(--on-surface);">활용 팁</strong>
+        <p style="margin: var(--space-xs) 0 0 0;">
+          상단의 <strong>치트시트 내보내기 (.txt)</strong> 버튼을 클릭하면 저장한 명령어 또는 전체 ROS 2 핵심 명령어 요약을 텍스트 파일로 내려받아 강의 노트나 터미널 환경에 바로 활용할 수 있습니다.
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast feedback -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <i data-lucide="check" aria-hidden="true" style="width: 16px; height: 16px; color: var(--terminal-accent);"></i>
+    <span id="toast-msg">복사되었습니다.</span>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // DATA DEFINITIONS (100% grounded in source materials, template literals)
+    // =========================================================================
+
+    const COMMANDS_DATA = [
+      {
+        id: `cmd-rviz2-run`,
+        tool: `rviz2`,
+        toolLabel: `RViz2`,
+        category: `3D 시각화 실행`,
+        title: `RViz2 3D 시각화 도구 실행`,
+        desc: `로봇의 센서 데이터(PointCloud2 등), 상태, 경로 등을 3차원 공간에서 시각화합니다. 디스플레이별 QoS(Reliability/Durability) 설정을 지원합니다.`,
+        ros2: `ros2 run rviz2 rviz2`,
+        ros1: `rosrun rviz rviz (또는 rviz)`,
+        notes: `ROS 2에서는 rviz2 명령 또는 ros2 run rviz2 rviz2로 실행하며 rclcpp 기반 네이티브 DDS와 연동됩니다.`
+      },
+      {
+        id: `cmd-turtlesim-node`,
+        tool: `bag`,
+        toolLabel: `ROS2 Bag`,
+        category: `실습 환경 준비`,
+        title: `Turtlesim 시뮬레이션 & 텔레오프 실행`,
+        desc: `토픽 기록 및 재생 실습을 위해 거북이 시뮬레이터 노드와 키보드 조종 노드를 각각 별도 터미널에서 실행합니다.`,
+        ros2: `ros2 run turtlesim turtlesim_node\nros2 run turtlesim turtle_teleop_key`,
+        ros1: `rosrun turtlesim turtlesim_node\nrosrun turtlesim turtle_teleop_key`,
+        notes: `터미널 창을 나누어 실행한 뒤, bag_files 디렉터리를 만들어 이동(mkdir bag_files && cd bag_files)하는 것이 권장됩니다.`
+      },
+      {
+        id: `cmd-topic-list-echo`,
+        tool: `bag`,
+        toolLabel: `ROS2 Bag`,
+        category: `토픽 확인`,
+        title: `활성 토픽 목록 조회 및 실시간 데이터 확인`,
+        desc: `현재 시스템에서 발행 중인 토픽 목록(/turtle1/cmd_vel, /turtle1/pose 등)과 Twist 메시지 값을 확인합니다.`,
+        ros2: `ros2 topic list\nros2 topic echo /turtle1/cmd_vel`,
+        ros1: `rostopic list\nrostopic echo /turtle1/cmd_vel`,
+        notes: `teleop 터미널을 활성화하고 방향키를 누르면 linear/angular 값이 출력됩니다.`
+      },
+      {
+        id: `cmd-bag-record-multi`,
+        tool: `bag`,
+        toolLabel: `ROS2 Bag`,
+        category: `토픽 기록`,
+        title: `지정 이름(-o)으로 다중 토픽 기록 (MCAP 기본)`,
+        desc: `명령 속도(/turtle1/cmd_vel)와 위치(/turtle1/pose) 토픽을 subset 폴더에 기록합니다. Ctrl+C로 기록을 종료합니다.`,
+        ros2: `ros2 bag record -o subset /turtle1/cmd_vel /turtle1/pose`,
+        ros1: `rosbag record -O subset.bag /turtle1/cmd_vel /turtle1/pose`,
+        notes: `ROS 2 Jazzy에서는 기본 스토리지가 MCAP(.mcap)이며 metadata.yaml과 함께 폴더에 저장됩니다. 전체 토픽 기록은 -a 옵션을 사용합니다.`
+      },
+      {
+        id: `cmd-bag-info-play`,
+        tool: `bag`,
+        toolLabel: `ROS2 Bag`,
+        category: `정보 조회 및 재생`,
+        title: `Bag 메타데이터 확인 및 블랙박스 재생`,
+        desc: `기록된 파일의 Storage id(mcap), 지속시간, 메시지 수, 토픽 타입을 확인하고 재생하여 거북이 움직임을 재현합니다.`,
+        ros2: `ros2 bag info subset\nros2 bag play subset`,
+        ros1: `rosbag info subset.bag\nrosbag play subset.bag`,
+        notes: `재생 전 teleop 노드는 Ctrl+C로 종료해야 입력 충돌이 발생하지 않습니다. 토픽 발행 주기 확인은 ros2 topic hz /turtle1/pose를 사용합니다.`
+      },
+      {
+        id: `cmd-static-param-introspection`,
+        tool: `params`,
+        toolLabel: `정적 파라미터·QoS`,
+        category: `CLI 정적 파라미터`,
+        title: `서비스 인트로스펙션 정적 파라미터 주입 (--ros-args -p)`,
+        desc: `노드 실행 시 --ros-args -p 옵션으로 정적 파라미터를 전달하여 서비스 요청/응답 내용을 토픽 이벤트로 발행하도록 활성화합니다.`,
+        ros2: `ros2 run demo_nodes_cpp introspection_service --ros-args -p service_configure_introspection:=contents\nros2 run demo_nodes_cpp introspection_client --ros-args -p client_configure_introspection:=contents`,
+        ros1: `ROS 1은 rosparam / _param:=val 방식 사용 (서비스 인트로스펙션 미지원)`,
+        notes: `이 정적 파라미터가 활성화되어야 ros2 service echo 및 ros2 bag record --service로 서비스 통신을 기록할 수 있습니다.`
+      },
+      {
+        id: `cmd-bag-service-record-play`,
+        tool: `bag`,
+        toolLabel: `ROS2 Bag`,
+        category: `서비스 기록 및 재생`,
+        title: `서비스 통신 기록(--service) 및 요청 재생`,
+        desc: `/add_two_ints 서비스 이벤트를 기록하고, 추후 클라이언트 없이도 기록된 요청을 서버로 재전송합니다.`,
+        ros2: `ros2 service echo --flow-style /add_two_ints\nros2 bag record --service /add_two_ints\nros2 bag play --publish-service-requests <bag_file_name>`,
+        ros1: `ROS 1 rosbag은 토픽 중심 기록 (서비스 직접 기록/재생 미지원)`,
+        notes: `모든 서비스 기록은 --all-services 사용. 재생 중 SPACE(일시정지/재개), 방향키 우측(다음 메시지), 상/하(속도 ±10%) 단축키를 지원합니다.`
+      },
+      {
+        id: `cmd-bag-mcap-compression`,
+        tool: `params`,
+        toolLabel: `정적 파라미터·QoS`,
+        category: `스토리지·압축 설정`,
+        title: `MCAP 압축 옵션(zstd / lz4) 및 스토리지 지정`,
+        desc: `rosbag2_storage_mcap 플러그인의 writer 설정으로 컴퓨팅 부하와 압축률 요구에 맞게 zstd 또는 lz4 압축을 적용합니다.`,
+        ros2: `ros2 bag record -s mcap --compression-mode file --compression-format zstd /turtle1/pose`,
+        ros1: `rosbag record --lz4 /turtle1/pose (또는 -j bz2)`,
+        notes: `ros2 bag play <PATH_TO_FILE> 실행 시 MCAP과 SQLite3(.db3)를 자동 판별하여 디코딩합니다.`
+      },
+      {
+        id: `cmd-csv-topic-echo`,
+        tool: `csv`,
+        toolLabel: `CSV 변환`,
+        category: `CSV 데이터 추출`,
+        title: `토픽 메시지를 타임스탬프 기반 CSV로 변환 저장`,
+        desc: `실시간 발행 중이거나 ros2 bag play로 재생 중인 토픽 데이터를 구조화된 CSV 파일로 리다이렉션해 저장합니다.`,
+        ros2: `ros2 topic echo --csv /turtle1/pose > turtle_pose.csv`,
+        ros1: `rostopic echo -b subset.bag -p /turtle1/pose > turtle_pose.csv`,
+        notes: `변환된 CSV 파일은 스프레드시트, 수식 계산, 머신러닝 및 통계 분석 파이프라인에 바로 활용할 수 있습니다.`
+      },
+      {
+        id: `cmd-plotjuggler-install-run`,
+        tool: `plotjuggler`,
+        toolLabel: `PlotJuggler`,
+        category: `설치 및 실행`,
+        title: `PlotJuggler ROS 2 패키지 설치 및 실행`,
+        desc: `수백만 개의 시계열 데이터 포인트를 OpenGL로 고속 시각화하고 Lua 수식 연산 및 CSV 내보내기를 지원하는 PlotJuggler를 실행합니다.`,
+        ros2: `sudo apt install ros-$ROS_DISTRO-plotjuggler-ros\nros2 run plotjuggler plotjuggler`,
+        ros1: `rosrun plotjuggler plotjuggler`,
+        notes: `Ubuntu에서는 sudo snap install plotjuggler 설치도 가능하며, ROS 2 환경에서는 rosbag2 및 MCAP 파일을 네이티브로 로드할 수 있습니다.`
+      }
+    ];
+
+    const LECTURE_SCRIPTS = [
+      {
+        id: `ch1`,
+        tool: `rviz2`,
+        num: `CHAPTER 01`,
+        title: `RViz2: 3D 시각화 도구와 DDS QoS 제어`,
+        duration: `약 4분 분량`,
+        ros2Paragraphs: [
+          `[도입] 이번 강의에서는 ROS 2 환경에서 개발 및 디버깅 효율을 크게 높여주는 핵심 도구들을 살펴보겠습니다. 첫 번째 도구는 ROS 2의 3차원 시각화 도구인 RViz2입니다.`,
+          `[개념] RViz2를 활용하면 로봇의 3D 센서 데이터, 관절 및 좌표계 상태(TF), 주행 경로 등 다양한 정보를 한눈에 시각적으로 확인할 수 있습니다. 터미널 창에서 ros2 run rviz2 rviz2 또는 rviz2 명령어를 입력하면 바로 실행됩니다.`,
+          `[동작 원리] RViz2에서 데이터를 띄우려면 RViz2가 지원하는 표준 메시지 타입으로 토픽을 발행해 주면 됩니다. 예를 들어 3차원 라이다나 깊이 카메라의 포인트 클라우드 데이터를 시각화하고 싶다면 sensor_msgs/msg/PointCloud2 메시지 타입에 맞춰 토픽을 퍼블리시한 뒤, RViz2 화면에서 해당 토픽을 Add 하면 됩니다.`,
+          `[ROS 2 핵심 차이점] ROS 1의 rviz와 달리 ROS 2의 RViz2는 rclcpp 기반 네이티브 DDS 통신을 사용합니다. 따라서 센서 토픽을 발행하는 쪽과 RViz2 디스플레이의 QoS(Quality of Service) 정책이 일치해야 데이터가 정상 수신됩니다. 디스플레이 설정에서 패킷 유실 방지와 지연 최적화를 위해 Reliability(Best Effort 또는 Reliable)와 Durability 프로파일을 직접 선택할 수 있다는 점을 꼭 기억하시기 바랍니다.`
+        ],
+        ros1Context: `원본 ROS 1 강의 요약: "RViz는 ROS의 3D 시각화 도구입니다. 로봇의 센서 데이터, 상태, 경로 등 다양한 정보를 쉽게 시각화할 수 있습니다. 터미널 창에 rviz 명령어를 입력해 실행하며, PointCloud2 데이터를 시각화하려면 sensor_msgs/PointCloud2 메시지 타입에 맞게 토픽을 퍼블리시해 주면 됩니다."`,
+        snippet: `ros2 run rviz2 rviz2`
+      },
+      {
+        id: `ch2`,
+        tool: `bag`,
+        num: `CHAPTER 02`,
+        title: `ROS 2 Bag: 로봇 블랙박스와 MCAP 기본 포맷`,
+        duration: `약 6분 분량`,
+        ros2Paragraphs: [
+          `[도입] 두 번째 핵심 도구는 ROS 2 Bag(ros2 bag)입니다. ros2 bag은 ROS 2 토픽과 서비스에서 오가는 메시지를 실시간으로 기록하고, 나중에 그대로 재생할 수 있는 도구입니다.`,
+          `[비유와 활용] 자동차의 블랙박스처럼 로봇이 주행하거나 작업하는 동안 발생하는 토픽들을 실시간으로 기록해 두면, 현장에서 에러가 발생했을 때 해당 시점의 Bag 파일을 다시 재생하면서 디버깅과 원인 분석을 손쉽게 수행할 수 있습니다.`,
+          `[실습 시연] 실제 사용 예시로 turtlesim 패키지의 turtlesim_node와 turtle_teleop_key 노드를 실행해 보겠습니다. 먼저 기록 파일을 정리하기 위해 bag_files 폴더를 생성해 이동한 뒤, ros2 topic list로 /turtle1/cmd_vel과 /turtle1/pose 토픽이 발행되고 있는지 확인합니다.`,
+          `[기록과 재생] 이제 ros2 bag record -o subset /turtle1/cmd_vel /turtle1/pose 명령으로 두 토픽을 기록하면서 키보드로 거북이를 움직입니다. Ctrl+C로 기록을 멈추면 단일 .bag 파일이 아니라 subset이라는 디렉터리 안에 metadata.yaml과 .mcap 파일이 생성됩니다. ROS 2 Iron 이후부터는 SQLite3(.db3) 대신 데이터 안전성과 고속 쓰기 성능을 모두 만족하는 MCAP(.mcap)이 기본 포맷으로 채택되었습니다. 마지막으로 teleop 노드를 종료한 상태에서 ros2 bag play subset을 실행하면 기록된 명령대로 거북이가 동일하게 움직이는 것을 확인할 수 있습니다.`
+        ],
+        ros1Context: `원본 ROS 1 강의 요약: "ROS Bag은 자동차 블랙박스처럼 로봇의 토픽을 기록해 디버깅에 활용합니다. turtlesim 노드를 실행하고 rosbag record로 /turtle1/cmd_vel과 /turtle1/pose를 기록한 뒤, turtle_teleop_key로 움직이고 Ctrl+C로 종료합니다. 이후 turtlesim 노드만 켠 상태에서 rosbag play로 재생해 거북이가 움직이는 것을 확인합니다."`,
+        snippet: `mkdir bag_files && cd bag_files\nros2 bag record -o subset /turtle1/cmd_vel /turtle1/pose\nros2 bag info subset\nros2 bag play subset`
+      },
+      {
+        id: `ch3`,
+        tool: `params`,
+        num: `CHAPTER 03`,
+        title: `정적 파라미터(--ros-args -p)와 서비스 기록·재생`,
+        duration: `약 4분 분량`,
+        ros2Paragraphs: [
+          `[정적 파라미터 개념] ROS 2에서는 노드를 실행할 때 명령줄에서 --ros-args -p 파라미터명:=값 형태로 정적 파라미터를 주입할 수 있습니다. 이를 통해 소스 코드를 수정하지 않고도 노드의 동작 모드를 즉시 제어할 수 있습니다.`,
+          `[서비스 인트로스펙션 실습] 특히 ROS 2 Jazzy에서는 토픽뿐만 아니라 서비스(Service) 통신까지 ros2 bag으로 기록하고 재생할 수 있습니다. 단, 이를 위해서는 클라이언트와 서버 노드 실행 시 인트로스펙션 정적 파라미터를 활성화해야 합니다.`,
+          `[실행 예시] introspection_service 노드에 --ros-args -p service_configure_introspection:=contents를, introspection_client 노드에 --ros-args -p client_configure_introspection:=contents를 전달해 실행합니다. 그러면 ros2 service echo --flow-style /add_two_ints로 요청과 응답 패킷을 실시간 확인할 수 있습니다.`,
+          `[기록 및 재생] 이제 ros2 bag record --service /add_two_ints 명령을 실행하면 내부적으로 /add_two_ints/_service_event 토픽을 구독해 서비스 이벤트를 MCAP에 저장합니다. 클라이언트를 종료한 뒤 ros2 bag play --publish-service-requests 명령으로 재생하면 Bag 파일에 저장된 요청이 서버로 다시 전달되어 응답을 재현할 수 있습니다. 아울러 MCAP 기록 시에는 zstd나 lz4 압축 옵션을 선택해 디스크와 CPU 사용량 균형을 맞출 수 있습니다.`
+        ],
+        ros1Context: `ROS 2 확장 주제: ROS 1에서는 서비스 통신을 rosbag으로 직접 기록·재생할 수 없었으나, ROS 2 Jazzy에서는 --ros-args -p 정적 파라미터를 통한 Service Introspection 기능으로 서비스 요청/응답까지 블랙박스 기록 및 재전송이 가능해졌습니다.`,
+        snippet: `ros2 run demo_nodes_cpp introspection_service --ros-args -p service_configure_introspection:=contents\nros2 bag record --service /add_two_ints\nros2 bag play --publish-service-requests <bag_file_name>`
+      },
+      {
+        id: `ch4`,
+        tool: `csv`,
+        num: `CHAPTER 04`,
+        title: `CSV 데이터 변환: 스프레드시트·통계 분석 연계`,
+        duration: `약 3분 분량`,
+        ros2Paragraphs: [
+          `[도입] 세 번째 활용법은 ROS 데이터를 CSV 파일로 변환하는 과정입니다. Bag 파일로 저장된 바이너리 데이터를 범용 CSV 포맷으로 추출해 두면 엑셀, 파이썬 판다스, 매트랩 등 외부 도구에서 그래프를 그리거나 수식을 적용해 다양한 정량 분석을 수행할 수 있습니다.`,
+          `[ROS 1 대비 변화] ROS 1에서는 rostopic echo -p 또는 rosbag to csv 변환 스크립트를 별도로 실행해야 했지만, ROS 2에서는 CLI 도구가 구조화된 출력 기능을 기본 제공하여 과정이 한층 간소화되었습니다.`,
+          `[실습 방법] 먼저 한쪽 터미널에서 ros2 topic echo --csv /turtle1/pose > turtle_pose.csv 명령을 실행해 수신 대기를 걸어둔 뒤, 다른 터미널에서 ros2 bag play subset을 실행하면 거북이의 위치(x, y, theta, 속도)와 타임스탬프가 CSV 파일로 깔끔하게 저장됩니다.`,
+          `[대안 도구] 대용량 MCAP 파일이나 복잡한 중첩 메시지 구조를 원하는 필드만 골라 내보내고 싶다면 MCAP CLI 도구를 사용하거나, 다음 장에서 살펴볼 PlotJuggler의 CSV Export 기능을 활용하는 것이 매우 편리합니다.`
+        ],
+        ros1Context: `원본 ROS 1 강의 요약: "ROS Bag to CSV는 백파일을 CSV 파일로 변환해 다양한 데이터 분석을 할 수 있는 도구입니다. 기록된 거북이 포즈(pose) 데이터를 CSV 파일로 변환하면 그래프를 그리거나 수식을 작성하는 등 여러 데이터 분석을 쉽게 수행할 수 있습니다."`,
+        snippet: `ros2 topic echo --csv /turtle1/pose > turtle_pose.csv`
+      },
+      {
+        id: `ch5`,
+        tool: `plotjuggler`,
+        num: `CHAPTER 05`,
+        title: `PlotJuggler: 고속 시계열 그래프와 Lua 수식 분석`,
+        duration: `약 5분 분량`,
+        ros2Paragraphs: [
+          `[도입] 마지막으로 소개할 핵심 도구는 PlotJuggler입니다. PlotJuggler는 ROS 토픽에서 발행되는 수치 메시지들을 실시간 또는 사후 분석으로 손쉽게 그래프로 그려주는 강력한 시계열 시각화 도구입니다.`,
+          `[성능과 특징] OpenGL 가속을 기반으로 수천 개의 시계열과 수백만 개의 데이터 포인트를 끊김 없이 탐색할 수 있으며, 직관적인 Drag & Drop UI를 제공합니다. ROS 2에서는 sudo apt install ros-$ROS_DISTRO-plotjuggler-ros로 설치한 뒤 ros2 run plotjuggler plotjuggler 명령으로 실행합니다.`,
+          `[사용 절차] PlotJuggler 창이 열리면 좌측 Data 패널에서 File(Load data)을 클릭해 우리가 저장한 rosbag2 폴더나 MCAP 파일을 직접 불러오거나, Streaming 메뉴에서 ROS2 Topic Subscriber를 선택해 실시간 토픽을 구독합니다. 이후 트리 목록에서 원하는 데이터 필드를 선택해 우측 캔버스로 드래그하기만 하면 즉시 그래프가 그려집니다.`,
+          `[고급 분석] 단순히 값만 보는 것을 넘어 내장 Transform Editor로 미분, 이동평균, 적분 연산을 적용할 수 있고, Lua 스크립트 기반의 Custom Function Editor를 이용하면 여러 토픽 값을 조합한 사용자 정의 수식까지 실시간으로 계산해 비교할 수 있습니다. 분석이 끝난 그래프 데이터 역시 클릭 한 번으로 CSV로 내보낼 수 있습니다.`
+        ],
+        ros1Context: `원본 ROS 1 강의 요약: "PlotJuggler는 ROS 토픽 메시지를 그래프로 볼 수 있는 도구로, 실시간 토픽과 백파일 기록 토픽 모두 시각화합니다. rosrun으로 실행 후 Data를 클릭해 백파일과 토픽을 선택하고, 원하는 데이터를 드래그하면 그래프로 확인할 수 있습니다."`,
+        snippet: `sudo apt install ros-$ROS_DISTRO-plotjuggler-ros\nros2 run plotjuggler plotjuggler`
+      }
+    ];
+
+    const COMPARISON_DATA = [
+      {
+        tool: `rviz2`,
+        domain: `3D 시각화`,
+        ros1: `RViz (rviz)`,
+        ros2: `RViz2 (rviz2)`,
+        detail: `rclcpp 기반 네이티브 DDS 연동. 디스플레이별로 Reliability(Best Effort / Reliable), Durability 등 QoS 프로파일 설정을 지원해 패킷 유실 및 지연 최적화 가능.`
+      },
+      {
+        tool: `bag`,
+        domain: `데이터 기록 / 재생`,
+        ros1: `rosbag (rosbag record/play)`,
+        ros2: `ROS 2 Bag (ros2 bag record/play)`,
+        detail: `단일 .bag 파일 대신 폴더 + metadata.yaml 구조 사용. 플러그형 스토리지(MCAP .mcap 기본 / SQLite3 .db3) 지원 및 서비스 이벤트(--service) 기록·재생 가능.`
+      },
+      {
+        tool: `csv`,
+        domain: `CSV 데이터 추출`,
+        ros1: `rostopic echo -p / rosbag to csv`,
+        ros2: `ros2 topic echo --csv / PlotJuggler Export / MCAP CLI`,
+        detail: `구조화된 토픽 메시지 및 타임스탬프 기반 CSV 추출 간소화. 머신러닝 학습 및 통계 분석용 데이터셋 변환 파이프라인 연계 용이.`
+      },
+      {
+        tool: `plotjuggler`,
+        domain: `시각적 시계열 분석`,
+        ros1: `PlotJuggler (ROS 1 플러그인)`,
+        ros2: `PlotJuggler (plotjuggler_ros 3.17+)`,
+        detail: `실시간 ROS 2 토픽 구독, rosbag2 및 자기완결형 MCAP 네이티브 로드, OpenGL 기반 수백만 포인트 렌더링, 미분/적분 및 Lua 수식 연산, CSV 내보내기 지원.`
+      },
+      {
+        tool: `params`,
+        domain: `정적 파라미터 주입`,
+        ros1: `rosparam / _param:=value`,
+        ros2: `--ros-args -p <name>:=<value>`,
+        detail: `노드 실행 시 정적 파라미터를 명시적으로 주입(예: service_configure_introspection:=contents). YAML 설정 파일 및 QoS 오버라이드 파일과 연계하여 노드 동작을 엄격히 제어.`
+      }
+    ];
+
+    const CHECKLIST_DATA = [
+      {
+        id: `chk-1`,
+        tool: `RViz2`,
+        title: `RViz2 실행 및 QoS 프로파일 확인`,
+        cmd: `ros2 run rviz2 rviz2`,
+        detail: `3D 디스플레이 추가 시 센서 토픽과 QoS(Best Effort / Reliable)가 일치하는지 확인합니다.`
+      },
+      {
+        id: `chk-2`,
+        tool: `ROS2 Bag`,
+        title: `Turtlesim 실행 및 다중 토픽(-o subset) 기록`,
+        cmd: `ros2 bag record -o subset /turtle1/cmd_vel /turtle1/pose`,
+        detail: `bag_files 디렉터리에서 cmd_vel과 pose 토픽을 동시에 기록하고 Ctrl+C로 종료합니다.`
+      },
+      {
+        id: `chk-3`,
+        tool: `ROS2 Bag`,
+        title: `MCAP 메타데이터 조회(info) 및 블랙박스 재생(play)`,
+        cmd: `ros2 bag info subset && ros2 bag play subset`,
+        detail: `Storage id가 mcap인지 확인하고, teleop 종료 후 재생해 거북이 이동을 재현합니다.`
+      },
+      {
+        id: `chk-4`,
+        tool: `정적 파라미터`,
+        title: `Service Introspection 정적 파라미터 주입 및 서비스 기록`,
+        cmd: `ros2 run demo_nodes_cpp introspection_service --ros-args -p service_configure_introspection:=contents`,
+        detail: `--ros-args -p로 인트로스펙션을 활성화한 뒤 ros2 bag record --service /add_two_ints로 기록합니다.`
+      },
+      {
+        id: `chk-5`,
+        tool: `CSV 변환`,
+        title: `토픽 데이터를 CSV 파일로 추출`,
+        cmd: `ros2 topic echo --csv /turtle1/pose > turtle_pose.csv`,
+        detail: `재생 중인 pose 토픽을 CSV로 저장해 타임스탬프와 좌표 컬럼이 생성되었는지 확인합니다.`
+      },
+      {
+        id: `chk-6`,
+        tool: `PlotJuggler`,
+        title: `PlotJuggler 실행 및 MCAP / 실시간 토픽 그래프 분석`,
+        cmd: `ros2 run plotjuggler plotjuggler`,
+        detail: `subset.mcap 파일을 불러와 필드를 드래그해 그래프를 그리고 Lua/Transform 또는 CSV Export를 테스트합니다.`
+      }
+    ];
+
+    const PIPELINE_INFO = {
+      all: {
+        kicker: `PIPELINE OVERVIEW`,
+        title: `전체 도구 연계 흐름`,
+        desc: `로봇 노드가 정적 파라미터(--ros-args -p)와 QoS 정책을 적용해 DDS 토픽·서비스를 발행하면, RViz2가 3D 공간 상태를 표시하고 ROS2 Bag이 MCAP 포맷으로 블랙박스 기록을 남깁니다. 기록된 데이터는 CSV 또는 PlotJuggler로 정밀 분석합니다.`
+      },
+      params: {
+        kicker: `01 / STATIC PARAMS & QOS`,
+        title: `정적 파라미터 & DDS QoS 제어`,
+        desc: `노드 실행 시 --ros-args -p 문법으로 service_configure_introspection:=contents 등의 정적 파라미터를 주입하고, RViz2 및 ros2 bag의 QoS 정책과 스토리지 압축(zstd/lz4)을 설정합니다.`
+      },
+      rviz2: {
+        kicker: `02 / 3D VISUALIZATION`,
+        title: `RViz2 (3차원 공간 시각화)`,
+        desc: `PointCloud2, 로봇 상태, 경로 등 공간 데이터를 실시간 렌더링합니다. rclcpp 네이티브 DDS 연동으로 디스플레이별 Reliability와 Durability QoS를 세밀하게 조정할 수 있습니다.`
+      },
+      bag: {
+        kicker: `03 / BLACKBOX RECORDER`,
+        title: `ROS 2 Bag (MCAP 기본 스토리지)`,
+        desc: `토픽과 서비스 이벤트를 폴더(metadata.yaml + .mcap) 단위로 기록·재생합니다. MCAP 포맷은 SQLite3 resilient의 안전성과 write-optimized의 고속 쓰기를 동시에 제공합니다.`
+      },
+      csv: {
+        kicker: `04 / TABULAR EXPORT`,
+        title: `CSV 데이터 변환 파이프라인`,
+        desc: `ros2 topic echo --csv, PlotJuggler CSV Export, MCAP CLI를 통해 메시지 데이터를 정형 테이블로 추출하여 수식 분석 및 머신러닝 학습 데이터로 활용합니다.`
+      },
+      plotjuggler: {
+        kicker: `05 / TIME-SERIES ANALYSIS`,
+        title: `PlotJuggler (고속 시계열 분석)`,
+        desc: `OpenGL 기반 Drag & Drop UI로 수백만 포인트를 시각화합니다. rosbag2/MCAP 네이티브 로드, 실시간 토픽 구독, 미분·적분 및 Lua 수식 연산을 지원합니다.`
+      }
+    };
+
+    const BUILDER_SCENARIOS = {
+      bag_record: {
+        label: `ROS 2 BAG RECORD BUILDER`,
+        options: [
+          { id: `opt-output`, type: `text`, label: `출력 폴더명 (-o)`, defaultVal: `subset` },
+          { id: `opt-topics`, type: `text`, label: `기록할 토픽 (공백 구분)`, defaultVal: `/turtle1/cmd_vel /turtle1/pose` },
+          { id: `opt-storage`, type: `select`, label: `스토리지 포맷 (-s)`, choices: [`mcap (Jazzy 기본)`, `sqlite3 (.db3)`], defaultVal: `mcap (Jazzy 기본)` },
+          { id: `opt-comp`, type: `select`, label: `MCAP 압축 포맷 (--compression-format)`, choices: [`없음`, `zstd`, `lz4`], defaultVal: `없음` },
+          { id: `opt-all`, type: `checkbox`, label: `시스템 전체 토픽 기록 (-a)`, checked: false }
+        ]
+      },
+      bag_service: {
+        label: `SERVICE INTROSPECTION + RECORD BUILDER`,
+        options: [
+          { id: `opt-srv-name`, type: `text`, label: `대상 서비스 이름`, defaultVal: `/add_two_ints` },
+          { id: `opt-srv-mode`, type: `select`, label: `정적 파라미터 값 (introspection)`, choices: [`contents (메타+내용)`, `metadata (메타만)`], defaultVal: `contents (메타+내용)` },
+          { id: `opt-srv-all`, type: `checkbox`, label: `모든 서비스 기록 (--all-services)`, checked: false }
+        ]
+      },
+      bag_play: {
+        label: `ROS 2 BAG PLAY BUILDER`,
+        options: [
+          { id: `opt-bag-path`, type: `text`, label: `Bag 폴더 또는 파일 경로`, defaultVal: `subset` },
+          { id: `opt-play-srv`, type: `checkbox`, label: `서비스 요청 발행 (--publish-service-requests)`, checked: false },
+          { id: `opt-play-loop`, type: `checkbox`, label: `반복 재생 (--loop)`, checked: false }
+        ]
+      },
+      csv_export: {
+        label: `ROS 2 TOPIC CSV EXPORT BUILDER`,
+        options: [
+          { id: `opt-csv-topic`, type: `text`, label: `추출할 토픽 이름`, defaultVal: `/turtle1/pose` },
+          { id: `opt-csv-file`, type: `text`, label: `저장할 CSV 파일명`, defaultVal: `turtle_pose.csv` }
+        ]
+      },
+      rviz2_launch: {
+        label: `RVIZ2 LAUNCH & STATIC PARAM BUILDER`,
+        options: [
+          { id: `opt-rviz-simtime`, type: `checkbox`, label: `시뮬레이션 시간 사용 (-p use_sim_time:=true)`, checked: false },
+          { id: `opt-rviz-config`, type: `text`, label: `RViz 설정 파일 경로 (-d, 선택)`, defaultVal: `` }
+        ]
+      },
+      plotjuggler_run: {
+        label: `PLOTJUGGLER ROS 2 LAUNCH BUILDER`,
+        options: [
+          { id: `opt-pj-install`, type: `checkbox`, label: `설치 명령어 포함 (apt install ros-$ROS_DISTRO-plotjuggler-ros)`, checked: true },
+          { id: `opt-pj-datafile`, type: `text`, label: `바로 열 Bag/CSV 파일 (-d, 선택)`, defaultVal: `` }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+
+    let appState = {
+      activeView: `all`,
+      toolFilter: `all`,
+      searchQuery: ``,
+      activeScriptId: `ch1`,
+      splitRos1Mode: false,
+      largeScriptMode: false,
+      savedCommandIds: [],
+      completedChecklistIds: []
+    };
+
+    let builderValues = {};
+    let toastTimer = null;
+
+    // =========================================================================
+    // PERSISTENCE HELPERS (notebookAppApi)
+    // =========================================================================
+
+    async function loadPersistedState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (saved.activeView) appState.activeView = saved.activeView;
+            if (saved.toolFilter) appState.toolFilter = saved.toolFilter;
+            if (saved.activeScriptId) appState.activeScriptId = saved.activeScriptId;
+            if (typeof saved.splitRos1Mode === 'boolean') appState.splitRos1Mode = saved.splitRos1Mode;
+            if (typeof saved.largeScriptMode === 'boolean') appState.largeScriptMode = saved.largeScriptMode;
+            if (Array.isArray(saved.savedCommandIds)) appState.savedCommandIds = saved.savedCommandIds;
+            if (Array.isArray(saved.completedChecklistIds)) appState.completedChecklistIds = saved.completedChecklistIds;
+          }
+        }
+      } catch (err) {
+        // Fallback silently to defaults
+      }
+    }
+
+    async function savePersistedState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          await window.notebookAppApi.setAppState({
+            activeView: appState.activeView,
+            toolFilter: appState.toolFilter,
+            activeScriptId: appState.activeScriptId,
+            splitRos1Mode: appState.splitRos1Mode,
+            largeScriptMode: appState.largeScriptMode,
+            savedCommandIds: appState.savedCommandIds,
+            completedChecklistIds: appState.completedChecklistIds
+          });
+        }
+      } catch (err) {
+        // Ignore persistence errors in standalone preview
+      }
+    }
+
+    // =========================================================================
+    // UI ACTIONS & EVENT HANDLERS (Hoisted function declarations)
+    // =========================================================================
+
+    function switchView(viewName) {
+      appState.activeView = viewName;
+
+      const tabs = document.querySelectorAll('.view-tab');
+      tabs.forEach(function(tab) {
+        const isTarget = tab.dataset.view === viewName;
+        tab.classList.toggle('is-active', isTarget);
+        tab.setAttribute('aria-selected', isTarget ? 'true' : 'false');
+      });
+
+      const sections = {
+        pipeline: document.getElementById('sec-pipeline'),
+        builder: document.getElementById('sec-builder'),
+        commands: document.getElementById('sec-commands'),
+        scripts: document.getElementById('sec-scripts'),
+        compare: document.getElementById('sec-compare'),
+        checklist: document.getElementById('sec-checklist')
+      };
+
+      Object.keys(sections).forEach(function(key) {
+        const el = sections[key];
+        if (!el) return;
+        if (viewName === 'all') {
+          el.classList.remove('is-hidden');
+        } else if (viewName === key) {
+          el.classList.remove('is-hidden');
+        } else {
+          el.classList.add('is-hidden');
+        }
+      });
+
+      savePersistedState();
+    }
+
+    function setToolFilter(tool) {
+      appState.toolFilter = tool;
+
+      const chips = document.querySelectorAll('.tool-chip');
+      chips.forEach(function(chip) {
+        chip.classList.toggle('is-active', chip.dataset.tool === tool);
+      });
+
+      const badge = document.getElementById('active-filter-badge');
+      const labels = {
+        all: `현재 필터: 전체 도구`,
+        rviz2: `현재 필터: RViz2 (3D 시각화)`,
+        bag: `현재 필터: ROS2 Bag (기록/재생)`,
+        csv: `현재 필터: CSV 데이터 변환`,
+        plotjuggler: `현재 필터: PlotJuggler`,
+        params: `현재 필터: 정적 파라미터 · QoS`
+      };
+      if (badge) badge.textContent = labels[tool] || labels.all;
+
+      // Update pipeline detail panel
+      const info = PIPELINE_INFO[tool] || PIPELINE_INFO.all;
+      const kickerEl = document.getElementById('pipe-detail-kicker');
+      const titleEl = document.getElementById('pipe-detail-title');
+      const descEl = document.getElementById('pipe-detail-desc');
+      if (kickerEl) kickerEl.textContent = info.kicker;
+      if (titleEl) titleEl.textContent = info.title;
+      if (descEl) descEl.textContent = info.desc;
+
+      // Sync lecture chapter when selecting a specific tool
+      if (tool !== 'all') {
+        const matchingScript = LECTURE_SCRIPTS.find(function(s) { return s.tool === tool; });
+        if (matchingScript) {
+          appState.activeScriptId = matchingScript.id;
+        }
+        const scenarioMap = {
+          rviz2: `rviz2_launch`,
+          bag: `bag_record`,
+          csv: `csv_export`,
+          plotjuggler: `plotjuggler_run`,
+          params: `bag_service`
+        };
+        const scenarioSelect = document.getElementById('builder-scenario');
+        if (scenarioSelect && scenarioMap[tool]) {
+          scenarioSelect.value = scenarioMap[tool];
+          renderBuilderOptions();
+        }
+      }
+
+      renderCommands();
+      renderScripts();
+      renderComparisonTable();
+      savePersistedState();
+    }
+
+    function handleSearch(val) {
+      appState.searchQuery = (val || '').trim().toLowerCase();
+      renderCommands();
+      renderComparisonTable();
+    }
+
+    function toggleSaveCommand(cmdId) {
+      const idx = appState.savedCommandIds.indexOf(cmdId);
+      if (idx === -1) {
+        appState.savedCommandIds.push(cmdId);
+        showToast(`명령어를 즐겨찾기에 저장했습니다.`);
+      } else {
+        appState.savedCommandIds.splice(idx, 1);
+        showToast(`즐겨찾기에서 해제했습니다.`);
+      }
+      renderCommands();
+      savePersistedState();
+    }
+
+    function selectScriptChapter(scriptId) {
+      appState.activeScriptId = scriptId;
+      renderScripts();
+      savePersistedState();
+    }
+
+    function toggleScriptSplit() {
+      appState.splitRos1Mode = !appState.splitRos1Mode;
+      renderScripts();
+      savePersistedState();
+    }
+
+    function toggleScriptLarge() {
+      appState.largeScriptMode = !appState.largeScriptMode;
+      renderScripts();
+      savePersistedState();
+    }
+
+    function toggleChecklistItem(chkId) {
+      const idx = appState.completedChecklistIds.indexOf(chkId);
+      if (idx === -1) {
+        appState.completedChecklistIds.push(chkId);
+      } else {
+        appState.completedChecklistIds.splice(idx, 1);
+      }
+      renderChecklist();
+      savePersistedState();
+    }
+
+    function resetChecklist(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `다시 클릭하여 초기화 확인`;
+        setTimeout(function() {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.textContent = `체크리스트 초기화`;
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = `체크리스트 초기화`;
+      appState.completedChecklistIds = [];
+      renderChecklist();
+      savePersistedState();
+      showToast(`실습 체크리스트를 초기화했습니다.`);
+    }
+
+    // =========================================================================
+    // RENDER FUNCTIONS
+    // =========================================================================
+
+    function renderCommands() {
+      const container = document.getElementById('commands-container');
+      const savedCountEl = document.getElementById('saved-count');
+      const savedOnlyEl = document.getElementById('filter-saved-only');
+      if (!container) return;
+
+      if (savedCountEl) savedCountEl.textContent = String(appState.savedCommandIds.length);
+      const savedOnly = savedOnlyEl ? savedOnlyEl.checked : false;
+
+      const filtered = COMMANDS_DATA.filter(function(item) {
+        if (appState.toolFilter !== 'all' && item.tool !== appState.toolFilter) return false;
+        if (savedOnly && appState.savedCommandIds.indexOf(item.id) === -1) return false;
+        if (appState.searchQuery) {
+          const hay = (item.title + ' ' + item.desc + ' ' + item.ros2 + ' ' + item.ros1 + ' ' + item.notes + ' ' + item.toolLabel).toLowerCase();
+          if (hay.indexOf(appState.searchQuery) === -1) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            <strong>조건에 일치하는 명령어가 없습니다.</strong>
+            <span style="font-size: 0.875rem; color: var(--on-surface-variant);">
+              선택한 도구 필터나 검색어("${escapeHtml(appState.searchQuery)}") 또는 저장 필터에 해당하는 항목이 없습니다.
+            </span>
+            <button type="button" class="btn btn-compact btn-secondary" onclick="clearFilters()">필터 및 검색어 초기화</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(function(item) {
+        const isSaved = appState.savedCommandIds.indexOf(item.id) !== -1;
+        return `
+          <article class="command-card ${isSaved ? 'is-saved' : ''}">
+            <div>
+              <div class="command-card-head">
+                <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
+                  <span class="tag">${escapeHtml(item.toolLabel)}</span>
+                  <span class="mono-label">${escapeHtml(item.category)}</span>
+                </div>
+                <button type="button" class="btn btn-compact btn-ghost" style="min-height: 36px; padding: 4px 10px;" aria-pressed="${isSaved}" onclick="toggleSaveCommand('${item.id}')">
+                  <span>${isSaved ? '저장됨' : '저장'}</span>
+                </button>
+              </div>
+              <h3 class="command-card-title" style="margin-top: var(--space-sm);">${escapeHtml(item.title)}</h3>
+              <p class="command-card-desc" style="margin-top: 4px;">${escapeHtml(item.desc)}</p>
+            </div>
+
+            <div class="terminal-box">
+              <div class="terminal-header">
+                <span>ROS 2 JAZZY CLI</span>
+                <button type="button" class="btn btn-compact btn-primary" style="min-height: 32px; padding: 2px 10px;" onclick="copyCommandById('${item.id}')">
+                  <span>복사</span>
+                </button>
+              </div>
+              <pre>${escapeHtml(item.ros2)}</pre>
+            </div>
+
+            <div>
+              <div class="ros1-compare-line">
+                <span class="mono-label" style="font-weight: 600;">ROS 1 대응:</span>
+                <code>${escapeHtml(item.ros1)}</code>
+              </div>
+              <p style="margin: var(--space-xs) 0 0 0; font-size: 0.8125rem; color: var(--on-surface-variant);">${escapeHtml(item.notes)}</p>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function clearFilters() {
+      appState.searchQuery = '';
+      const searchEl = document.getElementById('global-search');
+      if (searchEl) searchEl.value = '';
+      const savedOnlyEl = document.getElementById('filter-saved-only');
+      if (savedOnlyEl) savedOnlyEl.checked = false;
+      setToolFilter('all');
+    }
+
+    function renderScripts() {
+      const navEl = document.getElementById('script-chapter-nav');
+      const readerEl = document.getElementById('script-reader');
+      const metaEl = document.getElementById('script-meta-tag');
+      const titleEl = document.getElementById('script-title');
+      const durEl = document.getElementById('script-duration-tag');
+      const colsEl = document.getElementById('script-columns');
+      const bodyRos2El = document.getElementById('script-body-ros2');
+      const ros1PaneEl = document.getElementById('script-ros1-pane');
+      const bodyRos1El = document.getElementById('script-body-ros1');
+      const snippetEl = document.getElementById('script-snippet-code');
+      const splitBtn = document.getElementById('btn-toggle-ros1-split');
+      const largeBtn = document.getElementById('btn-toggle-teleprompter');
+
+      if (!navEl || !readerEl) return;
+
+      navEl.innerHTML = LECTURE_SCRIPTS.map(function(ch) {
+        const isActive = ch.id === appState.activeScriptId;
+        return `
+          <button type="button" class="chapter-btn ${isActive ? 'is-active' : ''}" onclick="selectScriptChapter('${ch.id}')">
+            <span class="mono-en">${escapeHtml(ch.num)}</span>
+            <span style="font-size: 0.9375rem;">${escapeHtml(ch.title)}</span>
+          </button>
+        `;
+      }).join('');
+
+      const active = LECTURE_SCRIPTS.find(function(ch) { return ch.id === appState.activeScriptId; }) || LECTURE_SCRIPTS[0];
+
+      if (metaEl) metaEl.textContent = active.num;
+      if (titleEl) titleEl.textContent = active.title;
+      if (durEl) durEl.textContent = active.duration;
+      if (bodyRos2El) {
+        bodyRos2El.innerHTML = active.ros2Paragraphs.map(function(p) {
+          return `<p>${escapeHtml(p)}</p>`;
+        }).join('');
+      }
+      if (bodyRos1El) bodyRos1El.textContent = active.ros1Context;
+      if (snippetEl) snippetEl.textContent = active.snippet;
+
+      if (colsEl && ros1PaneEl) {
+        colsEl.classList.toggle('split-mode', appState.splitRos1Mode);
+        ros1PaneEl.classList.toggle('is-hidden', !appState.splitRos1Mode);
+      }
+      readerEl.classList.toggle('is-large', appState.largeScriptMode);
+
+      if (splitBtn) {
+        splitBtn.innerHTML = `<span>ROS 1 원문 대본 비교: ${appState.splitRos1Mode ? '켜짐' : '꺼짐'}</span>`;
+        splitBtn.classList.toggle('btn-secondary', appState.splitRos1Mode);
+      }
+      if (largeBtn) {
+        largeBtn.innerHTML = `<span>읽기 확대 모드: ${appState.largeScriptMode ? '켜짐' : '꺼짐'}</span>`;
+        largeBtn.classList.toggle('btn-secondary', appState.largeScriptMode);
+      }
+    }
+
+    function renderComparisonTable() {
+      const tbody = document.getElementById('comparison-tbody');
+      if (!tbody) return;
+
+      const rows = COMPARISON_DATA.filter(function(row) {
+        if (appState.toolFilter !== 'all' && row.tool !== appState.toolFilter) return false;
+        if (appState.searchQuery) {
+          const hay = (row.domain + ' ' + row.ros1 + ' ' + row.ros2 + ' ' + row.detail).toLowerCase();
+          if (hay.indexOf(appState.searchQuery) === -1) return false;
+        }
+        return true;
+      });
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="padding: var(--space-md); color: var(--on-surface-variant);">현재 필터/검색 조건에 일치하는 비교 항목이 없습니다.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(function(row) {
+        return `
+          <tr>
+            <td><strong>${escapeHtml(row.domain)}</strong></td>
+            <td><code>${escapeHtml(row.ros1)}</code></td>
+            <td><code>${escapeHtml(row.ros2)}</code></td>
+            <td>${escapeHtml(row.detail)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById('checklist-container');
+      const kpiVal = document.getElementById('kpi-progress-val');
+      const kpiHelper = document.getElementById('kpi-progress-helper');
+      const summaryNum = document.getElementById('checklist-summary-num');
+      if (!container) return;
+
+      const doneCount = appState.completedChecklistIds.length;
+      const total = CHECKLIST_DATA.length;
+      const pct = Math.round((doneCount / total) * 100);
+
+      if (kpiVal) kpiVal.innerHTML = `<strong>${doneCount}</strong> / ${total}`;
+      if (kpiHelper) {
+        kpiHelper.textContent = doneCount === total
+          ? `모든 핵심 도구 실습을 완료했습니다!`
+          : `아래 실습 항목을 완료하면 자동 저장됩니다`;
+      }
+      if (summaryNum) summaryNum.innerHTML = `<strong>${pct}%</strong> 완료 (${doneCount}/${total})`;
+
+      container.innerHTML = CHECKLIST_DATA.map(function(item, idx) {
+        const isDone = appState.completedChecklistIds.indexOf(item.id) !== -1;
+        return `
+          <label class="checklist-row ${isDone ? 'is-done' : ''}">
+            <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleChecklistItem('${item.id}')">
+            <div style="flex: 1; display: grid; gap: 4px;">
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+                <span class="mono-label">STEP 0${idx + 1}</span>
+                <span class="tag ${isDone ? 'tag-positive' : 'tag-neutral'}">${escapeHtml(item.tool)}</span>
+                <strong style="font-size: 0.9375rem;">${escapeHtml(item.title)}</strong>
+              </div>
+              <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">${escapeHtml(item.detail)}</p>
+              <code style="font-family: var(--font-label); font-size: 0.8125rem; background: var(--background); padding: 4px 8px; border-left: 2px solid var(--primary); display: inline-block; width: fit-content;">${escapeHtml(item.cmd)}</code>
+            </div>
+          </label>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // COMMAND BUILDER
+    // =========================================================================
+
+    function renderBuilderOptions() {
+      const scenarioSelect = document.getElementById('builder-scenario');
+      const optionsArea = document.getElementById('builder-options-area');
+      if (!scenarioSelect || !optionsArea) return;
+
+      const key = scenarioSelect.value;
+      const config = BUILDER_SCENARIOS[key];
+      if (!config) return;
+
+      const labelEl = document.getElementById('builder-terminal-label');
+      if (labelEl) labelEl.textContent = config.label;
+
+      optionsArea.innerHTML = config.options.map(function(opt) {
+        if (opt.type === 'text') {
+          const val = builderValues[opt.id] !== undefined ? builderValues[opt.id] : opt.defaultVal;
+          builderValues[opt.id] = val;
+          return `
+            <div class="field-group" style="margin-bottom: var(--space-sm);">
+              <label class="field-label" for="${opt.id}">${escapeHtml(opt.label)}</label>
+              <input type="text" id="${opt.id}" class="carbon-input" value="${escapeHtml(val)}" oninput="onBuilderFieldChange('${opt.id}', this.value)">
+            </div>
+          `;
+        }
+        if (opt.type === 'select') {
+          const val = builderValues[opt.id] !== undefined ? builderValues[opt.id] : opt.defaultVal;
+          builderValues[opt.id] = val;
+          const optsHtml = opt.choices.map(function(c) {
+            return `<option value="${escapeHtml(c)}" ${c === val ? 'selected' : ''}>${escapeHtml(c)}</option>`;
+          }).join('');
+          return `
+            <div class="field-group" style="margin-bottom: var(--space-sm);">
+              <label class="field-label" for="${opt.id}">${escapeHtml(opt.label)}</label>
+              <select id="${opt.id}" class="carbon-select" onchange="onBuilderFieldChange('${opt.id}', this.value)">${optsHtml}</select>
+            </div>
+          `;
+        }
+        if (opt.type === 'checkbox') {
+          const checked = builderValues[opt.id] !== undefined ? builderValues[opt.id] : opt.checked;
+          builderValues[opt.id] = checked;
+          return `
+            <label class="check-tile" style="margin-bottom: var(--space-sm);">
+              <input type="checkbox" id="${opt.id}" ${checked ? 'checked' : ''} onchange="onBuilderCheckChange('${opt.id}', this.checked)">
+              <span style="font-size: 0.875rem;">${escapeHtml(opt.label)}</span>
+            </label>
+          `;
+        }
+        return ``;
+      }).join('');
+
+      computeBuilderOutput();
+    }
+
+    function onBuilderFieldChange(id, val) {
+      builderValues[id] = val;
+      computeBuilderOutput();
+    }
+
+    function onBuilderCheckChange(id, checked) {
+      builderValues[id] = checked;
+      computeBuilderOutput();
+    }
+
+    function updateBuilder() {
+      renderBuilderOptions();
+    }
+
+    function computeBuilderOutput() {
+      const scenarioSelect = document.getElementById('builder-scenario');
+      const cmdEl = document.getElementById('builder-output-cmd');
+      const explainEl = document.getElementById('builder-explain');
+      const outEl = document.getElementById('builder-expected-out');
+      if (!scenarioSelect || !cmdEl || !explainEl || !outEl) return;
+
+      const key = scenarioSelect.value;
+      let cmd = ``;
+      let explain = ``;
+      let expected = ``;
+
+      if (key === 'bag_record') {
+        const outName = (builderValues['opt-output'] || '').trim();
+        const topics = (builderValues['opt-topics'] || '/turtle1/cmd_vel /turtle1/pose').trim();
+        const storageRaw = builderValues['opt-storage'] || 'mcap (Jazzy 기본)';
+        const compRaw = builderValues['opt-comp'] || '없음';
+        const recordAll = Boolean(builderValues['opt-all']);
+
+        const parts = [`ros2 bag record`];
+        if (outName) parts.push(`-o ${outName}`);
+        if (storageRaw.indexOf('sqlite3') !== -1) {
+          parts.push(`-s sqlite3`);
+        }
+        if (compRaw !== '없음') {
+          parts.push(`--compression-mode file --compression-format ${compRaw}`);
+        }
+        if (recordAll) {
+          parts.push(`-a`);
+        } else if (topics) {
+          parts.push(topics);
+        }
+
+        cmd = parts.join(' ');
+        explain = `-o 옵션은 Bag 디렉터리 이름을 지정하며, 생략 시 rosbag2_YYYY_MM_DD-HH_MM_SS 형식으로 저장됩니다. Jazzy 기본 스토리지는 MCAP(-s mcap)이며, 압축 옵션(zstd: 높은 압축률 / lz4: 빠른 속도)을 선택할 수 있습니다.`;
+        expected = `[INFO] [rosbag2_storage]: Opened database '${outName || 'rosbag2_2026_11_27-12_00_00'}'.\n[INFO] [rosbag2_transport]: Listening for topics...\n[INFO] [rosbag2_transport]: All requested topics are subscribed.`;
+      } else if (key === 'bag_service') {
+        const srvName = (builderValues['opt-srv-name'] || '/add_two_ints').trim();
+        const modeRaw = builderValues['opt-srv-mode'] || 'contents (메타+내용)';
+        const modeVal = modeRaw.indexOf('metadata') !== -1 ? 'metadata' : 'contents';
+        const allSrv = Boolean(builderValues['opt-srv-all']);
+
+        const bagLine = allSrv ? `ros2 bag record --all-services` : `ros2 bag record --service ${srvName}`;
+        cmd = `ros2 run demo_nodes_cpp introspection_service --ros-args -p service_configure_introspection:=${modeVal}\nros2 run demo_nodes_cpp introspection_client --ros-args -p client_configure_introspection:=${modeVal}\n${bagLine}`;
+        explain = `--ros-args -p 정적 파라미터를 통해 서버와 클라이언트의 서비스 인트로스펙션(${modeVal})을 활성화해야 _service_event 토픽이 발행되며 ros2 bag이 서비스 데이터를 기록할 수 있습니다.`;
+        expected = `[INFO] [rosbag2_recorder]: Subscribed to topic '${srvName}/_service_event'\n[INFO] [rosbag2_recorder]: Recording...`;
+      } else if (key === 'bag_play') {
+        const bagPath = (builderValues['opt-bag-path'] || 'subset').trim();
+        const pubSrv = Boolean(builderValues['opt-play-srv']);
+        const loop = Boolean(builderValues['opt-play-loop']);
+
+        const parts = [`ros2 bag play`];
+        if (pubSrv) parts.push(`--publish-service-requests`);
+        if (loop) parts.push(`--loop`);
+        parts.push(bagPath);
+
+        cmd = parts.join(' ');
+        explain = `ros2 bag play는 파일이 MCAP(.mcap)인지 SQLite3(.db3)인지 자동 감지하여 디코딩합니다. 서비스 데이터를 재생할 때는 --publish-service-requests 옵션을 추가해야 서버 노드로 요청이 재전송됩니다.`;
+        expected = `[INFO] [rosbag2_player]: Set rate to 1\n[INFO] [rosbag2_player]: Press SPACE for Pause/Resume\n[INFO] [rosbag2_player]: Press CURSOR_UP/DOWN for Rate +/-10%`;
+      } else if (key === 'csv_export') {
+        const topic = (builderValues['opt-csv-topic'] || '/turtle1/pose').trim();
+        const file = (builderValues['opt-csv-file'] || 'turtle_pose.csv').trim();
+        cmd = `ros2 topic echo --csv ${topic} > ${file}`;
+        explain = `--csv 플래그는 토픽 메시지와 타임스탬프를 쉼표로 구분된 단일 행으로 출력합니다. 실시간 토픽 또는 ros2 bag play와 함께 실행하여 CSV 파일로 리다이렉션합니다.`;
+        expected = `1713995389386809259,5.544445,5.544445,0.0,0.0,0.0\n1713995389402811024,5.576445,5.544445,0.0,2.0,0.0`;
+      } else if (key === 'rviz2_launch') {
+        const simTime = Boolean(builderValues['opt-rviz-simtime']);
+        const cfg = (builderValues['opt-rviz-config'] || '').trim();
+        const parts = [`ros2 run rviz2 rviz2`];
+        if (cfg) parts.push(`-d ${cfg}`);
+        if (simTime) parts.push(`--ros-args -p use_sim_time:=true`);
+        cmd = parts.join(' ');
+        explain = `Bag 재생 시 /clock과 동기화하려면 정적 파라미터 -p use_sim_time:=true를 전달할 수 있습니다. 실행 후 각 디스플레이(PointCloud2 등)에서 토픽 QoS(Best Effort / Reliable)를 맞춰주세요.`;
+        expected = `[INFO] [rviz2]: Stereo is NOT SUPPORTED\n[INFO] [rviz2]: OpenGl version: ...`;
+      } else if (key === 'plotjuggler_run') {
+        const incInstall = Boolean(builderValues['opt-pj-install']);
+        const dataFile = (builderValues['opt-pj-datafile'] || '').trim();
+        const lines = [];
+        if (incInstall) lines.push(`sudo apt install ros-$ROS_DISTRO-plotjuggler-ros`);
+        lines.push(`ros2 run plotjuggler plotjuggler${dataFile ? ' -d ' + dataFile : ''}`);
+        cmd = lines.join('\n');
+        explain = `ROS 2 Jazzy 패키지(plotjuggler-ros)를 설치하면 rosbag2(.mcap / .db3) 로드 및 실시간 ROS 2 토픽 구독 플러그인이 함께 제공됩니다. 좌측 Data 패널에서 파일 또는 스트리밍을 선택하세요.`;
+        expected = `Loading PlotJuggler 3.17...\nLoaded DataLoadROS2 / DataStreamROS2 plugins.`;
+      }
+
+      cmdEl.textContent = cmd;
+      explainEl.textContent = explain;
+      outEl.textContent = expected;
+    }
+
+    // =========================================================================
+    // COPY & EXPORT UTILITIES
+    // =========================================================================
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).then(function() {
+          showToast(successMsg || `클립보드에 복사되었습니다.`);
+        }).catch(function() {
+          fallbackCopy(text, successMsg);
+        });
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || `클립보드에 복사되었습니다.`);
+      } catch (e) {
+        showToast(`복사에 실패했습니다. 직접 선택하여 복사해 주세요.`);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyBuilderCommand() {
+      const cmdEl = document.getElementById('builder-output-cmd');
+      if (cmdEl) copyText(cmdEl.textContent, `생성된 CLI 명령어를 복사했습니다.`);
+    }
+
+    function copyCommandById(cmdId) {
+      const item = COMMANDS_DATA.find(function(c) { return c.id === cmdId; });
+      if (item) copyText(item.ros2, `"${item.title}" 명령어를 복사했습니다.`);
+    }
+
+    function copyCurrentScript() {
+      const active = LECTURE_SCRIPTS.find(function(ch) { return ch.id === appState.activeScriptId; }) || LECTURE_SCRIPTS[0];
+      const text = `${active.num} - ${active.title}\n\n${active.ros2Paragraphs.join('\n\n')}\n\n[시연 명령어]\n${active.snippet}`;
+      copyText(text, `${active.num} 강의 대본을 복사했습니다.`);
+    }
+
+    function copyScriptSnippet() {
+      const el = document.getElementById('script-snippet-code');
+      if (el) copyText(el.textContent, `강의 시연 명령어를 복사했습니다.`);
+    }
+
+    function exportCheatsheet() {
+      const targetList = appState.savedCommandIds.length > 0
+        ? COMMANDS_DATA.filter(function(c) { return appState.savedCommandIds.indexOf(c.id) !== -1; })
+        : COMMANDS_DATA;
+
+      const lines = [
+        `============================================================`,
+        `ROS 2 Jazzy 핵심 도구 & 정적 파라미터 명령어 치트시트`,
+        `(저장된 명령어 ${appState.savedCommandIds.length > 0 ? targetList.length + '개 선택됨' : '전체 ' + targetList.length + '개'})`,
+        `============================================================`,
+        ``
+      ];
+
+      targetList.forEach(function(item, i) {
+        lines.push(`[${i + 1}] ${item.toolLabel} | ${item.title}`);
+        lines.push(`설명: ${item.desc}`);
+        lines.push(`ROS 2:\n${item.ros2}`);
+        lines.push(`ROS 1 대응: ${item.ros1}`);
+        lines.push(`참고: ${item.notes}`);
+        lines.push(`------------------------------------------------------------`);
+      });
+
+      const content = lines.join('\n');
+      const filename = `ros2_tools_cheatsheet.txt`;
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: filename
+        });
+        showToast(`치트시트 파일(${filename})을 내보냈습니다.`);
+      } else {
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`치트시트 파일(${filename})을 다운로드했습니다.`);
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = msg;
+      toast.classList.add('is-visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() {
+        toast.classList.remove('is-visible');
+      }, 2600);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+
+    async function initApp() {
+      await loadPersistedState();
+
+      renderBuilderOptions();
+      renderCommands();
+      renderScripts();
+      renderComparisonTable();
+      renderChecklist();
+
+      // Apply persisted view & tool filter
+      switchView(appState.activeView || 'all');
+      if (appState.toolFilter && appState.toolFilter !== 'all') {
+        setToolFilter(appState.toolFilter);
+      }
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
