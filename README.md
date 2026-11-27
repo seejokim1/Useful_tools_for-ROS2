@@ -13,7 +13,7 @@ RViz2 · ros2 bag(MCAP) · 서비스 인트로스펙션 · CSV 변환 · PlotJug
 
 | 방법 | 링크 |
 |---|---|
-| ① 웹 사이트로 열기 (권장) | [👉 ROS 2 핵심 개발 도구 및 실무 가이드 열기](https://seejokim1.github.io/Useful_tools_for-ROS2/) |
+| ① 웹 사이트로 열기 (권장) | [👉 ROS 2 핵심 개발 도구 및 실무 가이드 열기]([https://seejokim1.github.io/Useful_tools_for-ROS2/](https://htmlpreview.github.io/?https://github.com/seejokim1/Useful_tools_for-ROS2/blob/main/ROS2_%ED%95%B5%EC%8B%AC_%EA%B0%9C%EB%B0%9C_%EB%8F%84%EA%B5%AC_%EB%B0%8F_%EC%8B%A4%EB%AC%B4_%EA%B0%80%EC%9D%B4%EB%93%9C_%EC%9B%B9_%ED%8E%98%EC%9D%B4%EC%A7%80.html)) |
 | ② 바로 미리보기 | [👉 HTML Preview로 열기](https://htmlpreview.github.io/?https://github.com/seejokim1/Useful_tools_for-ROS2/blob/main/ROS2_%ED%95%B5%EC%8B%AC_%EA%B0%9C%EB%B0%9C_%EB%8F%84%EA%B5%AC_%EB%B0%8F_%EC%8B%A4%EB%AC%B4_%EA%B0%80%EC%9D%B4%EB%93%9C_%EC%9B%B9_%ED%8E%98%EC%9D%B4%EC%A7%80.html) |
 
 링크를 누르면 브라우저에서 가이드 페이지가 바로 열립니다. ①이 열리지 않으면 ②를 이용하세요.
